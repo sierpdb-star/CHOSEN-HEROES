@@ -24,9 +24,9 @@ jobs:
       - name: Prepare build folder
         run: mkdir -p build
       - name: Validate project
-        run: docker run --rm -v "${{ github.workspace }}:/project" -w /project barichello/godot-ci:4.3.0 godot --headless --path . --editor --quit
+        run: docker run --rm -v "${{ github.workspace }}:/project" -w /project barichello/godot-ci:4.3 godot --headless --path . --editor --quit
       - name: Export Android APK
-        run: docker run --rm -v "${{ github.workspace }}:/project" -w /project barichello/godot-ci:4.3.0 godot --headless --path . --export-debug "Android" build/ChosenHeroes.apk
+        run: docker run --rm -v "${{ github.workspace }}:/project" -w /project barichello/godot-ci:4.3 godot --headless --path . --export-debug "Android" build/ChosenHeroes.apk
       - name: Upload APK (1 day)
         uses: actions/upload-artifact@v4
         with:
