@@ -43,3 +43,8 @@ func do_attack() -> void:
 	if is_instance_valid(hit_area):
 		hit_area.monitoring = false
 	attacking = false
+
+func take_damage(amount: float) -> void:
+	health = maxf(0.0, health - amount)
+	if health <= 0.0:
+		get_tree().paused = true
