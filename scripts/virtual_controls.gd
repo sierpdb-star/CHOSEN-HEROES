@@ -1,4 +1,4 @@
-extends CanvasLayer
+extends Control
 class_name VirtualControls
 
 signal move_changed(direction: Vector2)
@@ -15,7 +15,7 @@ var buttons := {}
 var screen_size := Vector2.ZERO
 
 func _ready() -> void:
-	layer = 10
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	screen_size = get_viewport().get_visible_rect().size
 	queue_redraw()
 
