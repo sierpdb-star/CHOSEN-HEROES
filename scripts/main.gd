@@ -1,0 +1,189 @@
+extends Node3D
+
+var hero: HeroPlayer
+var hud: CanvasLayer
+var controls: VirtualControls
+var health_label: Label
+var enemies_left := 0
+var arena_size := 34.0
+
+func _ready() -> void:
+	_build_world()
+	_build_hero()
+	_build_camera()
+	_build_enemies()
+	_build_hud()
+
+func _build_world() -> void:
+	var env := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_SKY
+	environment.sky = Sky.new()
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.48, 0.58, 0.72)
+	environment.ambient_light_energy = 0.65
+	env.environment = environment
+	add_child(env)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-52, -30, 0)
+	sun.light_energy = 1.25
+	add_child(sun)
+	var ground := StaticBody3D.new()
+	ground.name = "Arena"
+	var mesh := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(arena_size, arena_size)
+	mesh.mesh = plane
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.12, 0.22, 0.18)
+	mat.roughness = 1.0
+	mesh.material_override = mat
+	ground.add_child(mesh)
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(arena_size, 0.5, arena_size)
+	shape.shape = box
+	shape.position.y = -0.25
+	ground.add_child(shape)
+	add_child(ground)
+	for i in range(12):
+		var rock := MeshInstance3D.new()
+		var rock_mesh := SphereMesh.new()
+		rock_mesh.radius = randf_range(0.35, 1.0)
+		rock_mesh.height = rock_mesh.radius * 1.5
+		rock.mesh = rock_mesh
+		var rock_mat := StandardMaterial3D.new()
+		rock_mat.albedo_color = Color(0.19, 0.22, 0.2)
+		rock.material_override = rock_mat
+		rock.position = Vector3(randf_range(-15,15), 0.2, randf_range(-15,15))
+		add_child(rock)
+
+func _build_hero() -> void:
+	hero = HeroPlayer.new()
+	hero.name = "ChosenWarrior"
+	hero.position = Vector3(0, 1, 5)
+	var collision := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.42
+	capsule.height = 1.8
+	collision.shape = capsule
+	hero.add_child(collision)
+	var body := MeshInstance3D.new()
+	var body_mesh := CapsuleMesh.new()
+	body_mesh.radius = 0.42
+	body_mesh.height = 1.8
+	body.mesh = body_mesh
+	var armor := StandardMaterial3D.new()
+	armor.albedo_color = Color(0.78, 0.72, 0.55)
+	armor.metallic = 0.55
+	armor.roughness = 0.28
+	body.material_override = armor
+	hero.add_child(body)
+	var sword := MeshInstance3D.new()
+	var blade := BoxMesh.new()
+	blade.size = Vector3(0.09, 0.9, 0.12)
+	sword.mesh = blade
+	var sword_mat := StandardMaterial3D.new()
+	sword_mat.albedo_color = Color(0.85, 0.9, 1.0)
+	sword_mat.emission_enabled = true
+	sword_mat.emission = Color(0.45,0.65,1.0)
+	sword.material_override = sword_mat
+	sword.position = Vector3(0.48, 0.15, -0.15)
+	sword.rotation_degrees.z = -18
+	hero.add_child(sword)
+	var area := Area3D.new()
+	area.name = "AttackArea"
+	area.monitoring = false
+	var area_shape := CollisionShape3D.new()
+	var hit_box := BoxShape3D.new()
+	hit_box.size = Vector3(2.0, 1.6, 2.0)
+	area_shape.shape = hit_box
+	area_shape.position = Vector3(0, 0.3, -1.0)
+	area.add_child(area_shape)
+	hero.add_child(area)
+	area.body_entered.connect(_on_attack_hit)
+	add_child(hero)
+
+func _build_camera() -> void:
+	var camera := Camera3D.new()
+	camera.name = "FollowCamera"
+	camera.current = true
+	camera.position = Vector3(0, 5.5, 9)
+	camera.rotation_degrees = Vector3(-25, 0, 0)
+	hero.add_child(camera)
+
+func _build_enemies() -> void:
+	for i in range(5):
+		var enemy := InvaderEnemy.new()
+		enemy.name = "Invader_%d" % i
+		var angle := TAU * float(i) / 5.0
+		enemy.position = Vector3(cos(angle) * 9.0, 1, sin(angle) * 9.0 - 2)
+		enemy.target = hero
+		var collision := CollisionShape3D.new()
+		var capsule := CapsuleShape3D.new()
+		capsule.radius = 0.48
+		capsule.height = 1.8
+		collision.shape = capsule
+		enemy.add_child(collision)
+		var visual := MeshInstance3D.new()
+		var mesh := CapsuleMesh.new()
+		mesh.radius = 0.48
+		mesh.height = 1.8
+		visual.mesh = mesh
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.48, 0.12, 0.12)
+		mat.metallic = 0.65
+		visual.material_override = mat
+		enemy.add_child(visual)
+		add_child(enemy)
+		enemy.tree_exited.connect(_enemy_removed)
+	enemies_left = 5
+
+func _build_hud() -> void:
+	hud = CanvasLayer.new()
+	add_child(hud)
+	var title := Label.new()
+	title.text = "CHOSEN HEROES  |  FASE 1: A INVASÃO"
+	title.position = Vector2(24, 18)
+	title.add_theme_font_size_override("font_size", 24)
+	title.add_theme_color_override("font_color", Color(1.0, 0.82, 0.42))
+	hud.add_child(title)
+	health_label = Label.new()
+	health_label.position = Vector2(24, 58)
+	health_label.add_theme_font_size_override("font_size", 20)
+	hud.add_child(health_label)
+	var objective := Label.new()
+	objective.text = "Derrote os invasores e proteja o Aquífero Guarani"
+	objective.position = Vector2(24, 88)
+	objective.add_theme_font_size_override("font_size", 16)
+	hud.add_child(objective)
+	controls = VirtualControls.new()
+	hud.add_child(controls)
+	controls.move_changed.connect(func(v): hero.move_input = v)
+	controls.jump_pressed.connect(func(): hero.velocity.y = hero.jump_velocity)
+	controls.attack_pressed.connect(hero.do_attack)
+	controls.dodge_pressed.connect(_dodge)
+	controls.defend_changed.connect(func(active): hero.move_speed = 3.0 if active else 6.5)
+
+func _process(_delta: float) -> void:
+	if is_instance_valid(hero) and is_instance_valid(health_label):
+		health_label.text = "VIDA: %d   |   INVASORES: %d" % [int(hero.health), enemies_left]
+
+func _on_attack_hit(body: Node3D) -> void:
+	if body is InvaderEnemy:
+		body.take_damage(25.0)
+
+func _enemy_removed() -> void:
+	enemies_left = maxi(0, enemies_left - 1)
+
+func _dodge() -> void:
+	if hero:
+		var dir := Vector3(hero.move_input.x, 0, hero.move_input.y)
+		if dir.length() < 0.1:
+			dir = -hero.global_transform.basis.z
+		hero.velocity.x = dir.normalized().x * 13.0
+		hero.velocity.z = dir.normalized().z * 13.0
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		get_tree().quit()
