@@ -60,6 +60,39 @@ func _build_world() -> void:
 		rock.position = Vector3(randf_range(-15,15), 0.2, randf_range(-15,15))
 		add_child(rock)
 
+	# Lagoa luminosa que representa o Aquífero Guarani.
+	var water := MeshInstance3D.new()
+	var water_mesh := CylinderMesh.new()
+	water_mesh.top_radius = 4.2
+	water_mesh.bottom_radius = 4.2
+	water_mesh.height = 0.08
+	water.mesh = water_mesh
+	var water_mat := StandardMaterial3D.new()
+	water_mat.albedo_color = Color(0.025, 0.28, 0.42, 0.88)
+	water_mat.metallic = 0.35
+	water_mat.roughness = 0.16
+	water_mat.emission_enabled = true
+	water_mat.emission = Color(0.0, 0.12, 0.22)
+	water_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	water.material_override = water_mat
+	water.position = Vector3(0, 0.045, -10)
+	add_child(water)
+
+	# Ruínas antigas ao redor da nascente.
+	var stone_mat := StandardMaterial3D.new()
+	stone_mat.albedo_color = Color(0.27, 0.31, 0.29)
+	stone_mat.roughness = 0.92
+	for i in range(8):
+		var angle := TAU * float(i) / 8.0
+		var pillar := MeshInstance3D.new()
+		var pillar_mesh := BoxMesh.new()
+		pillar_mesh.size = Vector3(0.7, randf_range(1.8, 3.0), 0.7)
+		pillar.mesh = pillar_mesh
+		pillar.material_override = stone_mat
+		pillar.position = Vector3(cos(angle) * 6.2, pillar_mesh.size.y * 0.5, -10 + sin(angle) * 6.2)
+		pillar.rotation.y = -angle
+		add_child(pillar)
+
 func _build_hero() -> void:
 	hero = HeroPlayer.new()
 	hero.name = "ChosenWarrior"
