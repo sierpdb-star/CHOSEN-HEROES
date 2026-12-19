@@ -12,6 +12,13 @@ const RANKS := ["NEGRO", "BRONZE", "PRATA", "OURO"]
 const PROMOTION_BATCH_SIZE := 250
 const NEW_KINGDOM_FOUNDING_PARTY := 1000 # 1 fundador + 999 soldados
 const CHALLENGE_RESPONSE_HOURS := 12
+const SOLO_TEST_HUMAN_HEROES := 1
+const SOLO_TEST_AI_ALLIES := 4
+const SOLO_TEST_TOTAL_INVADERS := INITIAL_KINGDOMS * SOLDIERS_PER_KINGDOM
+const STARTING_INVADER_RANK := "NEGRO"
+const STARTING_INVADER_HAS_SUPERPOWERS := false
+const PHILOSOPHER_STONE_IS_RARE := true
+const INVADER_STARTING_WEAPON_CATEGORIES := ["espada", "machado", "lança", "faca", "corrente"]
 
 const DUEL_RULES_ACCEPTED := {
 	"superpowers_enabled": false,
@@ -43,6 +50,22 @@ static func next_rank(rank: String) -> String:
 	if index < 0 or index >= RANKS.size() - 1:
 		return ""
 	return RANKS[index + 1]
+
+static func solo_test_army_count() -> int:
+	return SOLO_TEST_TOTAL_INVADERS
+
+static func solo_test_ai_ally_count() -> int:
+	return SOLO_TEST_AI_ALLIES
+
+static func new_invader_profile() -> Dictionary:
+	return {
+		"rank": STARTING_INVADER_RANK,
+		"has_superpowers": STARTING_INVADER_HAS_SUPERPOWERS,
+		"has_personal_armor": false,
+		"objective": "Alcancar a patente BRONZE",
+		"philosopher_stones": 0,
+		"weapons": [],
+	}
 
 static func challenge_deadline_hours() -> int:
 	return CHALLENGE_RESPONSE_HOURS
