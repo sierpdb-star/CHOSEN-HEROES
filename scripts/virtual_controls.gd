@@ -37,7 +37,7 @@ func _draw_button(pos: Vector2, label: String, color: Color) -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed:
-			var p := event.position
+			var p: Vector2 = event.position
 			if p.x < screen_size.x * 0.45 and p.y > screen_size.y * 0.45 and joystick_pointer == -1:
 				joystick_pointer = event.index
 				joystick_center = Vector2(125, screen_size.y - 135)
