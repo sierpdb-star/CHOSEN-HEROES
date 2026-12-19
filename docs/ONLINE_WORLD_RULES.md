@@ -74,6 +74,47 @@ Para suportar esse mundo com segurança:
 - Desconexões causadas por falha comprovada do serviço precisam de tratamento próprio, para não punir jogadores por instabilidade da plataforma.
 - Limites de população e recompensas devem ser validados atomicamente para impedir duplicação de soldados, itens ou moedas.
 
-## 9. Estado de implementação
+## 10. Primeiro teste e escala da guerra
+
+- A primeira versão de teste será solo: um jogador humano controlará um dos cinco escolhidos e quatro companheiros serão aliados controlados pela IA.
+- O cenário de teste representa os sete reinos completos: 7 × 4.000 = **28.000 soldados**, além dos sete chefes e do Poderoso Chefão.
+- Não se deve instanciar 28.000 NPCs simultaneamente no aparelho. O mundo representa essa população por dados persistentes, tropas por região, grupos de batalha e simulação escalonada; somente os combatentes relevantes para a área ativa são carregados.
+- Depois que a campanha dos cinco estiver concluída, novos jogadores poderão entrar pelo lado invasor. Essa entrada não concede poderes especiais automaticamente.
+
+## 11. Jornada de um novo jogador invasor
+
+- O jogador começa sem superpoderes, recebe uma introdução à história e conhece o conflito pelo lado dos invasores.
+- Começa enfrentando soldados negros e precisa conquistar sua primeira armadura pessoal por mérito na jornada.
+- Seu primeiro grande objetivo é alcançar a patente bronze.
+- Para evoluir, recebe missões, explora regiões, procura ingredientes raros, encontra armas e enfrenta guerreiros de patente compatível.
+- Pode aceitar e propor desafios, formar alianças e disputar posições de comando conforme as regras de patente.
+- O jogo também oferece missões para caçar e derrotar os cinco escolhidos. Essas missões não garantem vitória: os cinco continuam evoluindo e são adversários perigosos.
+
+## 12. Pedra Filosofal, vida extra e raridade
+
+- Ingredientes necessários à Pedra Filosofal devem ser realmente raros, distribuídos por exploração, guardiões, desafios e regiões perigosas. Não devem ser entregues em sequência fácil nem vendidos como pedra pronta.
+- Cada Pedra Filosofal completa pode fornecer uma reserva adicional de vida/energia da pedra. Exemplo de balanceamento: dez pedras acumuladas representam dez reservas de duração, além da vida normal do personagem.
+- A vida da pedra se consome durante seu uso conforme as regras já definidas para a Pedra; não deve ser confundida com a vida normal do guerreiro.
+- O número de pedras não pode tornar a patente automática: a promoção ainda exige objetivos, combate, mérito e os requisitos do sistema de patentes.
+
+## 13. Arsenal explorável
+
+Armas devem aparecer espalhadas pelo mundo, em baús, ruínas, fortalezas, cavernas, recompensas e áreas secretas. Categorias iniciais previstas:
+- Espadas e lâminas curtas.
+- Machados.
+- Lanças.
+- Facas.
+- Correntes.
+- Outras armas de combate que possam ser adicionadas com estilos, alcance, velocidade, peso e técnicas próprios.
+
+Armas não devem ser apenas cosméticas: cada classe precisa ter vantagens, limitações e animações/combos adequados. O balanceamento deve impedir que uma arma rara torne o jogador invencível.
+
+## 14. Missões dinâmicas contra os cinco
+
+- Os jogadores invasores podem receber objetivos de rastrear, localizar, interceptar ou derrotar os cinco heróis.
+- As missões variam conforme o progresso da campanha, a localização conhecida dos heróis e o estado político dos reinos.
+- O servidor valida a conclusão; derrotar um herói em uma missão não deve apagar o progresso narrativo dos cinco nem encerrar a campanha sem uma regra explícita.
+
+## 15. Estado de implementação
 
 O arquivo `scripts/online_world_rules.gd` registra constantes e funções de validação iniciais. A implementação de rede, backend persistente, autenticação, chat, salas e servidores de jogo ainda precisa ser construída e testada. A campanha local existente deve continuar funcionando enquanto essa base é desenvolvida.
