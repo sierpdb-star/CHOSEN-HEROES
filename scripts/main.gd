@@ -1,6 +1,9 @@
 extends Node3D
 
+const CompanionScript = preload("res://scripts/ai_companion.gd")
+
 var hero: HeroPlayer
+var companions: Array[AICompanion] = []
 var hud: CanvasLayer
 var controls: VirtualControls
 var health_label: Label
@@ -12,6 +15,7 @@ var game_finished := false
 func _ready() -> void:
 	_build_world()
 	_build_hero()
+	_build_companions()
 	_build_camera()
 	_build_enemies()
 	_build_hud()
@@ -96,6 +100,7 @@ func _build_world() -> void:
 func _build_hero() -> void:
 	hero = HeroPlayer.new()
 	hero.name = "ChosenWarrior"
+	hero.add_to_group("heroes")
 	hero.position = Vector3(0, 1, 5)
 	var collision := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
@@ -138,6 +143,55 @@ func _build_hero() -> void:
 	hero.add_child(area)
 	area.body_entered.connect(_on_attack_hit)
 	add_child(hero)
+
+
+func _build_companions() -> void:
+	var names := ["ÁGUIA", "TIGRE", "ARIRANHA", "FORMIGA"]
+	var colors := [
+		Color(0.82, 0.86, 0.92),
+		Color(0.82, 0.62, 0.12),
+		Color(0.42, 0.22, 0.72),
+		Color(0.20, 0.62, 0.28)
+	]
+	var offsets := [
+		Vector3(-2.4, 0.0, 1.8),
+		Vector3(2.4, 0.0, 1.8),
+		Vector3(-3.2, 0.0, 4.0),
+		Vector3(3.2, 0.0, 4.0)
+	]
+	for i in range(4):
+		var ally := CompanionScript.new() as AICompanion
+		ally.name = names[i] + "_COMPANHEIRO_IA"
+		ally.leader = hero
+		ally.follow_offset = offsets[i]
+		ally.armor_color = colors[i]
+		ally.position = hero.position + offsets[i]
+		var collision := CollisionShape3D.new()
+		var capsule := CapsuleShape3D.new()
+		capsule.radius = 0.38
+		capsule.height = 1.75
+		collision.shape = capsule
+		ally.add_child(collision)
+		var body := MeshInstance3D.new()
+		var body_mesh := CapsuleMesh.new()
+		body_mesh.radius = 0.38
+		body_mesh.height = 1.75
+		body.mesh = body_mesh
+		var armor := StandardMaterial3D.new()
+		armor.albedo_color = colors[i]
+		armor.metallic = 0.62
+		armor.roughness = 0.3
+		body.material_override = armor
+		ally.add_child(body)
+		var shoulder := MeshInstance3D.new()
+		var shoulder_mesh := BoxMesh.new()
+		shoulder_mesh.size = Vector3(0.88, 0.34, 0.48)
+		shoulder.mesh = shoulder_mesh
+		shoulder.material_override = armor
+		shoulder.position.y = 0.42
+		ally.add_child(shoulder)
+		add_child(ally)
+		companions.append(ally)
 
 func _build_camera() -> void:
 	var camera := Camera3D.new()
