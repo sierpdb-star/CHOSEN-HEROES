@@ -115,31 +115,97 @@ func _build_camera() -> void:
 	hero.add_child(camera)
 
 func _build_enemies() -> void:
+	var armor_colors: Array[Color] = [
+		Color(0.48, 0.12, 0.08),
+		Color(0.72, 0.38, 0.08),
+		Color(0.22, 0.28, 0.34),
+		Color(0.30, 0.16, 0.38),
+		Color(0.48, 0.12, 0.08)
+	]
+	var armor_names := ["FORMIGA", "VESPA", "ESCORPIÃO", "ARANHA", "FORMIGA"]
 	for i in range(5):
 		var enemy := InvaderEnemy.new()
-		enemy.name = "Invader_%d" % i
+		enemy.name = armor_names[i] + "_INVASOR_%d" % (i + 1)
 		var angle := TAU * float(i) / 5.0
 		enemy.position = Vector3(cos(angle) * 9.0, 1, sin(angle) * 9.0 - 2)
 		enemy.target = hero
+		enemy.speed = 2.0 + float(i % 3) * 0.25
+		enemy.health = 45.0 + float(i % 2) * 10.0
+
 		var collision := CollisionShape3D.new()
 		var capsule := CapsuleShape3D.new()
 		capsule.radius = 0.48
 		capsule.height = 1.8
 		collision.shape = capsule
 		enemy.add_child(collision)
-		var visual := MeshInstance3D.new()
-		var mesh := CapsuleMesh.new()
-		mesh.radius = 0.48
-		mesh.height = 1.8
-		visual.mesh = mesh
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(0.48, 0.12, 0.12)
-		mat.metallic = 0.65
-		visual.material_override = mat
-		enemy.add_child(visual)
+
+		var armor_mat := StandardMaterial3D.new()
+		armor_mat.albedo_color = armor_colors[i]
+		armor_mat.metallic = 0.72
+		armor_mat.roughness = 0.24
+		var dark_mat := StandardMaterial3D.new()
+		dark_mat.albedo_color = armor_colors[i].darkened(0.48)
+		dark_mat.metallic = 0.65
+		var glow_mat := StandardMaterial3D.new()
+		glow_mat.albedo_color = Color(1.0, 0.35, 0.08)
+		glow_mat.emission_enabled = true
+		glow_mat.emission = Color(0.8, 0.12, 0.025)
+
+		var body := MeshInstance3D.new()
+		var body_mesh := CapsuleMesh.new()
+		body_mesh.radius = 0.43
+		body_mesh.height = 1.75
+		body.mesh = body_mesh
+		body.material_override = dark_mat
+		enemy.add_child(body)
+
+		_add_armor_box(enemy, Vector3(0, 0.25, 0), Vector3(0.92, 0.72, 0.42), armor_mat)
+		_add_armor_box(enemy, Vector3(-0.53, 0.48, 0), Vector3(0.34, 0.30, 0.48), armor_mat)
+		_add_armor_box(enemy, Vector3(0.53, 0.48, 0), Vector3(0.34, 0.30, 0.48), armor_mat)
+		_add_armor_sphere(enemy, Vector3(0, 1.02, 0), Vector3(0.39, 0.39, 0.39), armor_mat)
+		_add_armor_box(enemy, Vector3(0, 1.04, -0.32), Vector3(0.48, 0.12, 0.12), glow_mat)
+
+		match i % 4:
+			0:
+				_add_armor_box(enemy, Vector3(-0.18, 1.36, 0), Vector3(0.10, 0.42, 0.10), armor_mat)
+				_add_armor_box(enemy, Vector3(0.18, 1.36, 0), Vector3(0.10, 0.42, 0.10), armor_mat)
+				_add_armor_sphere(enemy, Vector3(0, -0.45, -0.18), Vector3(0.42, 0.22, 0.38), armor_mat)
+			1:
+				_add_armor_box(enemy, Vector3(-0.72, 0.38, 0.05), Vector3(0.48, 0.10, 0.52), armor_mat)
+				_add_armor_box(enemy, Vector3(0.72, 0.38, 0.05), Vector3(0.48, 0.10, 0.52), armor_mat)
+				_add_armor_sphere(enemy, Vector3(0, -0.55, 0.28), Vector3(0.22, 0.22, 0.48), glow_mat)
+			2:
+				for segment in range(3):
+					_add_armor_sphere(enemy, Vector3(0, -0.35 - float(segment) * 0.24, 0.42 + float(segment) * 0.24), Vector3(0.20, 0.20, 0.22), armor_mat)
+				_add_armor_box(enemy, Vector3(0, -0.82, 1.02), Vector3(0.12, 0.12, 0.48), glow_mat)
+			3:
+				for side in [-1.0, 1.0]:
+					for leg in range(2):
+						_add_armor_box(enemy, Vector3(side * (0.62 + float(leg) * 0.12), -0.12 - float(leg) * 0.24, -0.05 + float(leg) * 0.32), Vector3(0.12, 0.58, 0.12), armor_mat)
+
 		add_child(enemy)
 		enemy.tree_exited.connect(_enemy_removed)
 	enemies_left = 5
+
+func _add_armor_box(parent: Node3D, pos: Vector3, dimensions: Vector3, material: Material) -> void:
+	var piece := MeshInstance3D.new()
+	var shape := BoxMesh.new()
+	shape.size = dimensions
+	piece.mesh = shape
+	piece.material_override = material
+	piece.position = pos
+	parent.add_child(piece)
+
+func _add_armor_sphere(parent: Node3D, pos: Vector3, dimensions: Vector3, material: Material) -> void:
+	var piece := MeshInstance3D.new()
+	var shape := SphereMesh.new()
+	shape.radius = 0.5
+	shape.height = 1.0
+	piece.mesh = shape
+	piece.scale = dimensions
+	piece.material_override = material
+	piece.position = pos
+	parent.add_child(piece)
 
 func _build_hud() -> void:
 	hud = CanvasLayer.new()
