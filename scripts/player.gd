@@ -46,5 +46,3 @@ func do_attack() -> void:
 
 func take_damage(amount: float) -> void:
 	health = maxf(0.0, health - amount)
-	if health <= 0.0:
-		get_tree().paused = true
