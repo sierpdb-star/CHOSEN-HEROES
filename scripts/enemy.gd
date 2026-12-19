@@ -7,9 +7,13 @@ var health := 45.0
 var gravity := 20.0
 var attack_timer := 0.0
 
+func _ready() -> void:
+	add_to_group("invaders")
+
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= gravity * delta
+	target = _nearest_hero()
 	if is_instance_valid(target):
 		var offset := target.global_position - global_position
 		offset.y = 0
@@ -30,6 +34,18 @@ func _physics_process(delta: float) -> void:
 		attack_timer = 1.1
 		if target.has_method("take_damage"):
 			target.take_damage(8.0)
+
+func _nearest_hero() -> Node3D:
+	var nearest: Node3D
+	var nearest_distance := INF
+	for node in get_tree().get_nodes_in_group("heroes"):
+		if not is_instance_valid(node):
+			continue
+		var distance := global_position.distance_to(node.global_position)
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest = node
+	return nearest
 
 func take_damage(amount: float) -> void:
 	health -= amount
