@@ -6,6 +6,8 @@ var controls: VirtualControls
 var health_label: Label
 var enemies_left := 0
 var arena_size := 34.0
+var result_panel: CenterContainer
+var game_finished := false
 
 func _ready() -> void:
 	_build_world()
@@ -168,6 +170,43 @@ func _build_hud() -> void:
 func _process(_delta: float) -> void:
 	if is_instance_valid(hero) and is_instance_valid(health_label):
 		health_label.text = "VIDA: %d   |   INVASORES: %d" % [int(hero.health), enemies_left]
+	if not game_finished and is_instance_valid(hero):
+		if hero.health <= 0.0:
+			_show_result(false)
+		elif enemies_left <= 0:
+			_show_result(true)
+
+func _show_result(victory: bool) -> void:
+	if game_finished:
+		return
+	game_finished = true
+	result_panel = CenterContainer.new()
+	result_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	result_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	hud.add_child(result_panel)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(360, 190)
+	result_panel.add_child(panel)
+	var layout := VBoxContainer.new()
+	layout.alignment = BoxContainer.ALIGNMENT_CENTER
+	layout.add_theme_constant_override("separation", 18)
+	panel.add_child(layout)
+	var title := Label.new()
+	title.text = "VITÓRIA!" if victory else "GUERREIRO DERROTADO"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 28)
+	title.add_theme_color_override("font_color", Color(1.0, 0.82, 0.42))
+	layout.add_child(title)
+	var message := Label.new()
+	message.text = "O Aquífero Guarani está protegido!" if victory else "Reúna forças e tente novamente."
+	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	layout.add_child(message)
+	var retry := Button.new()
+	retry.text = "JOGAR NOVAMENTE"
+	retry.custom_minimum_size = Vector2(220, 52)
+	retry.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	retry.pressed.connect(func(): get_tree().reload_current_scene())
+	layout.add_child(retry)
 
 func _on_attack_hit(body: Node3D) -> void:
 	if body is InvaderEnemy:
